@@ -9,6 +9,110 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+/* =========================================
+   CACUJ — PLAN VECTORIEL DE LA SALLE
+   ========================================= */
+
+#map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.5 / 1;
+  background: #f3f0e8;
+  border: 1px solid #d5d0c4;
+  overflow: hidden;
+  cursor: crosshair;
+  user-select: none;
+}
+
+#room-plan-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#room-plan-svg .wall {
+  fill: none;
+  stroke: #8c8a80;
+  stroke-width: 3;
+}
+
+#room-plan-svg .wood-table {
+  fill: #d7c3a3;
+  stroke: #a68b69;
+  stroke-width: 1.5;
+}
+
+#room-plan-svg .chair {
+  fill: #eee9df;
+  stroke: #a6a092;
+  stroke-width: 1.2;
+}
+
+#room-plan-svg .library-body {
+  fill: #d5d1c6;
+  stroke: #918c80;
+  stroke-width: 1.5;
+}
+
+#room-plan-svg .library-shelf {
+  stroke: #aaa597;
+  stroke-width: 1;
+}
+
+#room-plan-svg .floor-passage {
+  fill: #ebe7dd;
+}
+
+#room-plan-svg .room-title {
+  fill: #515650;
+  font-family: Arial, sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+#room-plan-svg .room-subtitle {
+  fill: #88877e;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  letter-spacing: 1.8px;
+}
+
+#room-plan-svg .table-label {
+  fill: #77644d;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  text-anchor: middle;
+}
+
+#room-plan-svg .annotation {
+  fill: #77766f;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  letter-spacing: 1.2px;
+}
+
+#room-plan-svg .step-line {
+  stroke: #918c80;
+  stroke-width: 2;
+  fill: none;
+}
+
+#map .pin {
+  z-index: 5;
+}
+
+/* Adaptation mobile */
+@media (max-width: 760px) {
+  #map {
+    aspect-ratio: 1.12 / 1;
+  }
+}
+
   <style>
     :root {
       --paper: #f5f3ed;
@@ -490,33 +594,17 @@
           <span class="count" id="map-count">0 présent</span>
         </div>
 
-        <div class="map-wrap">
-          <div id="map">
-            <div class="map-label" style="left:3%;top:2%">Zone extérieure</div>
-
-            <div class="horizontal-table one"></div>
-            <div class="horizontal-table two"></div>
-            <div class="horizontal-table three"></div>
-            <div class="horizontal-table four"></div>
-            <div class="horizontal-table five"></div>
-            <div class="horizontal-table six"></div>
-            <div class="horizontal-table seven"></div>
-            <div class="horizontal-table eight"></div>
-
-            <div class="vertical-table left"></div>
-            <div class="vertical-table left second"></div>
-            <div class="vertical-table left third"></div>
-            <div class="vertical-table right"></div>
-            <div class="vertical-table right second"></div>
-            <div class="vertical-table right third"></div>
-
-            <div class="library">BIBLIOTHÈQUE CENTRALE</div>
-            <div class="aisle"></div>
-            <div class="steps">ESCALIER</div>
-
-            <div class="map-label" style="left:17%;top:93%">Fosse</div>
-            <div class="map-label" style="right:17%;top:93%">Fosse</div>
-          </div>
+    <div class="map-wrap">
+  <div id="map">
+    <svg
+      id="room-plan-svg"
+      viewBox="0 0 1200 760"
+      preserveAspectRatio="xMidYMid meet"
+      role="img"
+      aria-label="Plan de la grande salle de lecture de Cujas">
+    </svg>
+  </div>
+</div>
         </div>
 
         <div class="map-hint">
@@ -569,6 +657,214 @@
 
   const $ = (id) => document.getElementById(id);
 
+  
+/* =========================================
+   CACUJ — CONSTRUCTION DU PLAN SVG
+   ========================================= */
+
+function drawRoomPlan() {
+  const svg = document.getElementById("room-plan-svg");
+  if (!svg) return;
+
+  const NS = "http://www.w3.org/2000/svg";
+
+  function element(tag, attributes = {}, parent = svg) {
+    const node = document.createElementNS(NS, tag);
+
+    Object.entries(attributes).forEach(([key, value]) => {
+      node.setAttribute(key, value);
+    });
+
+    parent.appendChild(node);
+    return node;
+  }
+
+  function rectangle(x, y, width, height, className, radius = 3) {
+    return element("rect", {
+      x, y, width, height,
+      rx: radius,
+      class: className
+    });
+  }
+
+  function label(x, y, value, className = "annotation") {
+    const node = element("text", {
+      x, y,
+      class: className,
+      "text-anchor": "middle"
+    });
+
+    node.textContent = value;
+    return node;
+  }
+
+  function line(x1, y1, x2, y2, className) {
+    return element("line", {
+      x1, y1, x2, y2,
+      class: className
+    });
+  }
+
+  // Fond et contour architectural
+  rectangle(0, 0, 1200, 760, "", 0)
+    .setAttribute("fill", "#f3f0e8");
+
+  rectangle(24, 28, 1152, 704, "", 5)
+    .setAttribute("fill", "#faf8f3");
+
+  element("rect", {
+    x: 24, y: 28, width: 1152, height: 704,
+    rx: 5, class: "wall"
+  });
+
+  // Axe continu de circulation de 3 mètres
+  rectangle(25, 352, 1150, 68, "floor-passage", 0);
+
+  // -----------------------------------------
+  // ZONE EXTÉRIEURE : 8 TABLES HORIZONTALES
+  // -----------------------------------------
+
+  label(175, 72, "ZONE EXTÉRIEURE", "room-title");
+  label(175, 94, "TABLES DE SIX PLACES", "room-subtitle");
+
+  function horizontalTable(x, y, number) {
+    const width = 170;
+    const height = 30;
+
+    // Trois chaises de chaque côté
+    for (let i = 0; i < 3; i++) {
+      const cx = x + 23 + i * 62;
+
+      rectangle(cx, y - 15, 17, 10, "chair", 3);
+      rectangle(cx, y + height + 5, 17, 10, "chair", 3);
+    }
+
+    rectangle(x, y, width, height, "wood-table", 4);
+    label(x + width / 2, y + 20, number, "table-label");
+  }
+
+  // Premier groupe : quatre tables superposées
+  [120, 185, 250, 315].forEach((y, index) => {
+    horizontalTable(85, y, `E${index + 1}`);
+  });
+
+  // Second groupe : quatre tables superposées
+  [445, 510, 575, 640].forEach((y, index) => {
+    horizontalTable(85, y, `E${index + 5}`);
+  });
+
+  // -----------------------------------------
+  // FOSSE CENTRALE : 12 TABLES LONGUES
+  // -----------------------------------------
+
+  label(780, 72, "GRANDE SALLE DE LECTURE", "room-title");
+  label(780, 94, "FOSSE CENTRALE", "room-subtitle");
+
+  function verticalTable(x, y, number) {
+    const width = 36;
+    const height = 210;
+
+    // Quatorze chaises sur chacun des deux côtés
+    for (let i = 0; i < 14; i++) {
+      const cy = y + 4 + i * 14.5;
+
+      rectangle(x - 15, cy, 11, 12, "chair", 3);
+      rectangle(x + width + 4, cy, 11, 12, "chair", 3);
+    }
+
+    rectangle(x, y, width, height, "wood-table", 4);
+
+    const tableText = element("text", {
+      x: x + width / 2,
+      y: y + height / 2,
+      class: "table-label",
+      "text-anchor": "middle",
+      transform:
+        `rotate(-90 ${x + width / 2} ${y + height / 2})`
+    });
+
+    tableText.textContent = number;
+  }
+
+  // Trois rangées du côté gauche de la bibliothèque
+  // et trois rangées du côté droit.
+  const columns = [
+    { x: 385, side: "G", number: 1 },
+    { x: 495, side: "G", number: 2 },
+    { x: 605, side: "G", number: 3 },
+    { x: 850, side: "D", number: 1 },
+    { x: 960, side: "D", number: 2 },
+    { x: 1070, side: "D", number: 3 }
+  ];
+
+  columns.forEach(column => {
+    const prefix = column.side + column.number;
+
+    // Une table en haut et une table en bas,
+    // séparées par le passage central.
+    verticalTable(column.x, 115, prefix + "A");
+    verticalTable(column.x, 435, prefix + "B");
+  });
+
+  // -----------------------------------------
+  // BIBLIOTHÈQUE CENTRALE
+  // -----------------------------------------
+
+  // Deux parties de rayonnages :
+  // l'ouverture centrale reste entièrement libre.
+  rectangle(755, 105, 38, 240, "library-body", 2);
+  rectangle(755, 427, 38, 240, "library-body", 2);
+
+  for (let y = 118; y < 335; y += 15) {
+    line(761, y, 787, y, "library-shelf");
+  }
+
+  for (let y = 440; y < 655; y += 15) {
+    line(761, y, 787, y, "library-shelf");
+  }
+
+  // Inscription verticale sur la bibliothèque
+  const libraryText = element("text", {
+    x: 774,
+    y: 226,
+    fill: "#777369",
+    "font-family": "Georgia, serif",
+    "font-size": 11,
+    "letter-spacing": 2,
+    "text-anchor": "middle",
+    transform: "rotate(-90 774 226)"
+  });
+
+  libraryText.textContent = "BIBLIOTHÈQUE CENTRALE";
+
+  // Ouverture centrale
+  label(774, 390, "PASSAGE", "annotation");
+
+  // -----------------------------------------
+  // ESCALIER DE DEUX MARCHES
+  // -----------------------------------------
+
+  line(335, 352, 335, 420, "step-line");
+  line(350, 352, 350, 420, "step-line");
+  line(365, 352, 365, 420, "step-line");
+
+  label(350, 337, "ESCALIER · 2 MARCHES", "annotation");
+
+  // -----------------------------------------
+  // INDICATIONS DE CIRCULATION
+  // -----------------------------------------
+
+  label(175, 392, "PASSAGE · 3 M", "annotation");
+  label(980, 392, "ALLÉE CENTRALE · 3 M", "annotation");
+
+  // Petite légende
+  label(1080, 708, "PLAN DE LA SALLE", "room-subtitle");
+}
+
+// Dessine le plan une seule fois au chargement.
+drawRoomPlan();
+
+  
   function initials(name) {
     return (name || "?")
       .trim()
