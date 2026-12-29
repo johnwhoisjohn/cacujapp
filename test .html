@@ -1,0 +1,854 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ed">
+  <title>ÇaCuj — La bibliothèque autrement</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --paper: #f5f3ed;
+      --white: #fffefa;
+      --ink: #292b28;
+      --muted: #85867e;
+      --line: #dedbd1;
+      --green: #567b65;
+      --wood: #c6a77f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input { font: inherit; }
+
+    button { cursor: pointer; }
+
+    header {
+      height: 68px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      background: var(--white);
+    }
+
+    .brand {
+      font-family: Georgia, serif;
+      font-size: 27px;
+      letter-spacing: -1.5px;
+      font-weight: bold;
+    }
+
+    .brand span { color: var(--green); }
+
+    .header-note {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 22px 60px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.6px;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    h1 {
+      font-family: Georgia, serif;
+      font-size: clamp(30px, 5vw, 43px);
+      font-weight: normal;
+      margin: 9px 0 8px;
+      letter-spacing: -1px;
+    }
+
+    .intro {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 17px 19px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .panel-head h2 {
+      font-family: Georgia, serif;
+      font-size: 19px;
+      font-weight: normal;
+      margin: 0;
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .map-wrap {
+      padding: 14px;
+      background: #eeece4;
+    }
+
+    #map {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.12 / 1;
+      background: #f8f6ef;
+      border: 1px solid #d5d1c5;
+      overflow: hidden;
+      cursor: crosshair;
+      user-select: none;
+    }
+
+    .map-label {
+      position: absolute;
+      font-size: 9px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #77786f;
+      pointer-events: none;
+    }
+
+    .library {
+      position: absolute;
+      left: 44%;
+      top: 9%;
+      height: 82%;
+      width: 12%;
+      background: #b7a88f;
+      border: 1px solid #95856e;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      color: #fffdf6;
+      font-family: Georgia, serif;
+      letter-spacing: 2px;
+      font-size: 10px;
+      pointer-events: none;
+    }
+
+    .aisle {
+      position: absolute;
+      left: 46%;
+      top: 45%;
+      width: 8%;
+      height: 10%;
+      background: #f8f6ef;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .table {
+      position: absolute;
+      background: var(--wood);
+      border: 1px solid #a88c69;
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    .vertical-table {
+      width: 3.5%;
+      height: 29%;
+      top: 35%;
+    }
+
+    .vertical-table.left { left: 13%; }
+    .vertical-table.right { left: 83%; }
+
+    .vertical-table.left.second { left: 23%; }
+    .vertical-table.left.third { left: 33%; }
+    .vertical-table.right.second { left: 63%; }
+    .vertical-table.right.third { left: 73%; }
+
+    .horizontal-table {
+      width: 15%;
+      height: 3.5%;
+      left: 3%;
+    }
+
+    .horizontal-table.one { top: 5%; }
+    .horizontal-table.two { top: 13%; }
+    .horizontal-table.three { top: 21%; }
+    .horizontal-table.four { top: 29%; }
+    .horizontal-table.five { top: 65%; }
+    .horizontal-table.six { top: 73%; }
+    .horizontal-table.seven { top: 81%; }
+    .horizontal-table.eight { top: 89%; }
+
+    .steps {
+      position: absolute;
+      left: 38%;
+      top: 44%;
+      width: 6%;
+      height: 12%;
+      border: 1px dashed #9a9588;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #77786f;
+      font-size: 8px;
+      writing-mode: vertical-rl;
+      pointer-events: none;
+    }
+
+    .map-hint {
+      padding: 11px 15px;
+      color: var(--muted);
+      font-size: 12px;
+      background: var(--white);
+      border-top: 1px solid var(--line);
+    }
+
+    .pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid white;
+      background: var(--green);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 2px 7px #0003;
+      z-index: 3;
+      cursor: pointer;
+    }
+
+    .pin.me {
+      background: #344f82;
+      width: 37px;
+      height: 37px;
+      z-index: 4;
+    }
+
+    .pin.pause::after {
+      content: "☕";
+      position: absolute;
+      right: -7px;
+      top: -8px;
+      font-size: 13px;
+      background: white;
+      border-radius: 50%;
+      padding: 2px;
+    }
+
+    .side { display: grid; gap: 16px; }
+
+    .side-content { padding: 18px; }
+
+    .presence-button {
+      width: 100%;
+      padding: 13px;
+      border: 0;
+      border-radius: 3px;
+      color: white;
+      background: var(--green);
+      font-weight: 600;
+    }
+
+    .presence-button.off { background: #77786f; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 17px;
+      margin-top: 17px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .switch {
+      width: 42px;
+      height: 24px;
+      border: 0;
+      border-radius: 20px;
+      background: #ccc9c0;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: .2s;
+    }
+
+    .switch.active { background: var(--green); }
+    .switch.active::after { left: 21px; }
+
+    .member {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid #eeece5;
+      font-size: 13px;
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 50%;
+      color: white;
+      background: #718475;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .member small {
+      display: block;
+      color: var(--muted);
+      margin-top: 3px;
+      font-size: 11px;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .auth {
+      max-width: 420px;
+      margin: 45px auto;
+      padding: 27px;
+    }
+
+    .auth h2 {
+      font-family: Georgia, serif;
+      font-size: 25px;
+      font-weight: normal;
+      margin: 0 0 8px;
+    }
+
+    .auth p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .auth label {
+      display: block;
+      font-size: 12px;
+      margin: 16px 0 6px;
+    }
+
+    .auth input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background: white;
+    }
+
+    .auth button {
+      margin-top: 17px;
+      width: 100%;
+      padding: 12px;
+      border: 0;
+      background: var(--green);
+      color: white;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    .auth .secondary {
+      background: transparent;
+      color: var(--green);
+      border: 1px solid var(--line);
+      margin-top: 9px;
+    }
+
+    .message {
+      font-size: 13px;
+      margin-top: 14px;
+      line-height: 1.5;
+      color: var(--green);
+    }
+
+    .hidden { display: none !important; }
+
+    .account-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .logout {
+      border: 0;
+      background: none;
+      color: var(--green);
+      text-decoration: underline;
+      padding: 5px;
+    }
+
+    @media (max-width: 760px) {
+      main { padding: 24px 13px 40px; }
+      header { padding: 0 15px; }
+      .header-note { font-size: 9px; }
+      .layout { grid-template-columns: 1fr; }
+      .side { grid-template-columns: 1fr; }
+      #map { aspect-ratio: .95 / 1; }
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="brand">Ça<span>Cuj</span></div>
+  <div class="header-note">Le petit cercle de Cujas</div>
+</header>
+
+<main>
+  <section id="auth" class="panel auth">
+    <div class="eyebrow">Bibliothèque Cujas · Paris</div>
+    <h2>Retrouvons-nous à Cujas.</h2>
+    <p>Connecte-toi pour voir les membres présents, indiquer ta place dans la salle et voir qui veut faire une pause.</p>
+
+    <label for="name">Prénom et nom (pour une inscription)</label>
+    <input id="name" type="text" placeholder="Ton nom" autocomplete="name">
+
+    <label for="email">Adresse e-mail</label>
+    <input id="email" type="email" placeholder="nom@exemple.fr" autocomplete="email">
+
+    <label for="password">Mot de passe</label>
+    <input id="password" type="password" placeholder="Au moins 8 caractères" autocomplete="current-password">
+
+    <button id="signup">Créer mon compte</button>
+    <button id="login" class="secondary">Me connecter</button>
+    <div id="auth-message" class="message"></div>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="eyebrow">Bibliothèque · Grande salle de lecture</div>
+    <h1>Qui est à Cujas ?</h1>
+    <p class="intro">Retrouve les membres et leur emplacement dans la salle.</p>
+
+    <div class="layout">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Plan de la salle</h2>
+          <span class="count" id="map-count">0 présent</span>
+        </div>
+
+        <div class="map-wrap">
+          <div id="map">
+            <div class="map-label" style="left:3%;top:2%">Zone extérieure</div>
+
+            <div class="horizontal-table one"></div>
+            <div class="horizontal-table two"></div>
+            <div class="horizontal-table three"></div>
+            <div class="horizontal-table four"></div>
+            <div class="horizontal-table five"></div>
+            <div class="horizontal-table six"></div>
+            <div class="horizontal-table seven"></div>
+            <div class="horizontal-table eight"></div>
+
+            <div class="vertical-table left"></div>
+            <div class="vertical-table left second"></div>
+            <div class="vertical-table left third"></div>
+            <div class="vertical-table right"></div>
+            <div class="vertical-table right second"></div>
+            <div class="vertical-table right third"></div>
+
+            <div class="library">BIBLIOTHÈQUE CENTRALE</div>
+            <div class="aisle"></div>
+            <div class="steps">ESCALIER</div>
+
+            <div class="map-label" style="left:17%;top:93%">Fosse</div>
+            <div class="map-label" style="right:17%;top:93%">Fosse</div>
+          </div>
+        </div>
+
+        <div class="map-hint">
+          Une fois présent, clique sur le plan pour positionner ton repère. Tu peux le déplacer à tout moment.
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="panel">
+          <div class="panel-head"><h2>Ma présence</h2></div>
+          <div class="side-content">
+            <button id="presence-button" class="presence-button">Signaler mon arrivée</button>
+
+            <div class="toggle-row">
+              <span>Disponible pour une pause café</span>
+              <button id="pause-button" class="switch" aria-label="Disponibilité pour une pause"></button>
+            </div>
+
+            <div class="account-row" style="margin-top:20px">
+              <span id="account-name"></span>
+              <button id="logout" class="logout">Déconnexion</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Le cercle</h2>
+            <span class="count" id="member-count">0</span>
+          </div>
+          <div class="side-content" id="members">
+            <p class="empty">Chargement des membres…</p>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<script>
+  // REMPLACE CES DEUX VALEURS PAR CELLES DE TON PROJET SUPABASE
+  const SUPABASE_URL = "https://bdwwxmwbaadgrriwrgux.supabase.co/rest/v1/";
+  const SUPABASE_KEY = "sb_publishable_yu9Hd5wJ_wBKKrf_rOAf6g_kaRmyhtX";
+
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let currentUser = null;
+  let myPresence = null;
+  let members = [];
+
+  const $ = (id) => document.getElementById(id);
+
+  function initials(name) {
+    return (name || "?")
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map(part => part[0])
+      .join("")
+      .toUpperCase();
+  }
+
+  function showMessage(message, error = false) {
+    $("auth-message").textContent = message;
+    $("auth-message").style.color = error ? "#a33d32" : "var(--green)";
+  }
+
+  function showApp(isConnected) {
+    $("auth").classList.toggle("hidden", isConnected);
+    $("app").classList.toggle("hidden", !isConnected);
+  }
+
+  async function loadMembers() {
+    const { data, error } = await db
+      .from("profiles")
+      .select("id, display_name, avatar_url");
+
+    if (error) {
+      console.error(error);
+      return;
+    }
+
+    const { data: presences, error: presenceError } = await db
+      .from("presence")
+      .select("user_id, is_present, pause_available, x, y");
+
+    if (presenceError) {
+      console.error(presenceError);
+      return;
+    }
+
+    members = (data || []).map(profile => ({
+      ...profile,
+      presence: (presences || []).find(p => p.user_id === profile.id)
+    }));
+
+    myPresence = members.find(m => m.id === currentUser.id)?.presence || null;
+
+    renderMembers();
+    renderPins();
+    renderMyControls();
+  }
+
+  function renderMembers() {
+    const present = members.filter(m => m.presence?.is_present);
+
+    $("map-count").textContent =
+      `${present.length} présent${present.length > 1 ? "s" : ""}`;
+
+    $("member-count").textContent = members.length;
+
+    if (!present.length) {
+      $("members").innerHTML =
+        '<p class="empty">Personne n’a encore signalé sa présence aujourd’hui.</p>';
+      return;
+    }
+
+    $("members").innerHTML = present.map(member => {
+      const pause = member.presence.pause_available;
+      const isMe = member.id === currentUser.id;
+
+      return `
+        <div class="member">
+          <div class="avatar">${initials(member.display_name)}</div>
+          <div>
+            <strong>${escapeHtml(member.display_name)}${isMe ? " (moi)" : ""}</strong>
+            <small>${pause ? "Disponible pour une pause" : "À la bibliothèque"}</small>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function escapeHtml(value) {
+    return String(value || "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  function renderPins() {
+    const map = $("map");
+    map.querySelectorAll(".pin").forEach(pin => pin.remove());
+
+    members
+      .filter(m => m.presence?.is_present)
+      .forEach(member => {
+        const pin = document.createElement("button");
+        pin.className = "pin";
+        if (member.id === currentUser.id) pin.classList.add("me");
+        if (member.presence.pause_available) pin.classList.add("pause");
+
+        pin.textContent = initials(member.display_name);
+        pin.title = member.display_name;
+
+        pin.style.left = `${member.presence.x}%`;
+        pin.style.top = `${member.presence.y}%`;
+
+        pin.addEventListener("click", event => event.stopPropagation());
+
+        map.appendChild(pin);
+      });
+  }
+
+  function renderMyControls() {
+    if (!myPresence) return;
+
+    $("account-name").textContent =
+      members.find(m => m.id === currentUser.id)?.display_name || "";
+
+    const present = myPresence.is_present;
+
+    $("presence-button").textContent =
+      present ? "Signaler mon départ" : "Signaler mon arrivée";
+
+    $("presence-button").classList.toggle("off", present);
+
+    $("pause-button").classList.toggle(
+      "active",
+      myPresence.pause_available
+    );
+
+    $("pause-button").disabled = !present;
+  }
+
+  async function updateMyPresence(changes) {
+    if (!currentUser) return;
+
+    const { error } = await db
+      .from("presence")
+      .update({
+        ...changes,
+        updated_at: new Date().toISOString()
+      })
+      .eq("user_id", currentUser.id);
+
+    if (error) {
+      alert("Impossible de mettre à jour ta présence : " + error.message);
+      return;
+    }
+
+    await loadMembers();
+  }
+
+  $("presence-button").addEventListener("click", async () => {
+    if (!myPresence) return;
+
+    const arriving = !myPresence.is_present;
+
+    await updateMyPresence({
+      is_present: arriving,
+      pause_available: false
+    });
+  });
+
+  $("pause-button").addEventListener("click", async () => {
+    if (!myPresence || !myPresence.is_present) return;
+
+    await updateMyPresence({
+      pause_available: !myPresence.pause_available
+    });
+  });
+
+  $("map").addEventListener("click", async event => {
+    if (!myPresence || !myPresence.is_present) {
+      alert("Signale d'abord ton arrivée pour placer ton repère.");
+      return;
+    }
+
+    const rect = $("map").getBoundingClientRect();
+
+    const x = Math.max(0, Math.min(100,
+      ((event.clientX - rect.left) / rect.width) * 100
+    ));
+
+    const y = Math.max(0, Math.min(100,
+      ((event.clientY - rect.top) / rect.height) * 100
+    ));
+
+    await updateMyPresence({
+      x: Number(x.toFixed(2)),
+      y: Number(y.toFixed(2))
+    });
+  });
+
+  $("signup").addEventListener("click", async () => {
+    const name = $("name").value.trim();
+    const email = $("email").value.trim();
+    const password = $("password").value;
+
+    if (!name || !email || password.length < 8) {
+      showMessage("Indique ton nom, ton e-mail et un mot de passe d'au moins 8 caractères.", true);
+      return;
+    }
+
+    const { error } = await db.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { display_name: name },
+        emailRedirectTo: window.location.origin
+      }
+    });
+
+    if (error) {
+      showMessage(error.message, true);
+    } else {
+      showMessage("Inscription enregistrée. Consulte ta boîte e-mail pour confirmer ton adresse.");
+    }
+  });
+
+  $("login").addEventListener("click", async () => {
+    const email = $("email").value.trim();
+    const password = $("password").value;
+
+    const { error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) showMessage(error.message, true);
+  });
+
+  $("logout").addEventListener("click", async () => {
+    if (currentUser && myPresence?.is_present) {
+      await updateMyPresence({
+        is_present: false,
+        pause_available: false
+      });
+    }
+    await db.auth.signOut();
+  });
+
+  async function startApp(user) {
+    currentUser = user;
+    showApp(true);
+    await loadMembers();
+
+    db.channel("cacuj-live")
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "presence"
+      }, loadMembers)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "profiles"
+      }, loadMembers)
+      .subscribe();
+  }
+
+  db.auth.onAuthStateChange(async (event, session) => {
+    if (session?.user) {
+      await startApp(session.user);
+    } else {
+      currentUser = null;
+      myPresence = null;
+      showApp(false);
+    }
+  });
+
+  db.auth.getSession().then(({ data }) => {
+    if (data.session?.user) {
+      startApp(data.session.user);
+    } else {
+      showApp(false);
+    }
+  });
+</script>
+</body>
+</html>
