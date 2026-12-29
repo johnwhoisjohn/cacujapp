@@ -562,20 +562,20 @@
 <body>
 <header>
   <div class="brand">Ça<span>Cuj</span></div>
-  <div class="header-note">Le petit cercle de Cujas</div>
+  <div class="header-note">Le cercle de Cujas</div>
 </header>
 
 <main>
   <section id="auth" class="panel auth">
     <div class="eyebrow">Bibliothèque Cujas · Paris</div>
-    <h2>Retrouvons-nous à Cujas.</h2>
+    <h2>Retrouve tes amis à Cujas.</h2>
     <p>Connecte-toi pour voir les membres présents, indiquer ta place dans la salle et voir qui veut faire une pause.</p>
 
-    <label for="name">Prénom et nom (pour une inscription)</label>
+    <label for="name">Prénom et nom (uniquement pour l'inscription)</label>
     <input id="name" type="text" placeholder="Ton nom" autocomplete="name">
 
     <label for="email">Adresse e-mail</label>
-    <input id="email" type="email" placeholder="nom@exemple.fr" autocomplete="email">
+    <input id="email" type="email" placeholder="prénom.nom@exemple.fr" autocomplete="email">
 
     <label for="password">Mot de passe</label>
     <input id="password" type="password" placeholder="Au moins 8 caractères" autocomplete="current-password">
@@ -586,7 +586,7 @@
   </section>
 
   <section id="app" class="hidden">
-    <div class="eyebrow">Bibliothèque · Grande salle de lecture</div>
+    <div class="eyebrow">Bibliothèque Cujas · Grande salle de lecture</div>
     <h1>Qui est à Cujas ?</h1>
     <p class="intro">Retrouve les membres et leur emplacement dans la salle.</p>
 
@@ -611,7 +611,7 @@
         </div>
 
         <div class="map-hint">
-          Une fois présent, clique sur le plan pour positionner ton repère. Tu peux le déplacer à tout moment.
+          Une fois présent, clique sur le plan pour indiquer ta position. Tu peux la déplacer à tout moment.
         </div>
       </section>
 
@@ -619,7 +619,7 @@
         <section class="panel">
           <div class="panel-head"><h2>Ma présence</h2></div>
           <div class="side-content">
-            <button id="presence-button" class="presence-button">Signaler mon arrivée</button>
+            <button id="presence-button" class="presence-button">Je suis là</button>
 
             <div class="toggle-row">
               <span>Disponible pour une pause café</span>
@@ -635,7 +635,7 @@
 
         <section class="panel">
           <div class="panel-head">
-            <h2>Le cercle</h2>
+            <h2>Qui d'autre est là?</h2>
             <span class="count" id="member-count">0</span>
           </div>
           <div class="side-content" id="members">
@@ -727,8 +727,8 @@ function drawRoomPlan() {
   // ZONE EXTÉRIEURE : 8 TABLES HORIZONTALES
   // -----------------------------------------
 
-  label(175, 72, "ZONE EXTÉRIEURE", "room-title");
-  label(175, 94, "TABLES DE SIX PLACES", "room-subtitle");
+  label(175, 72, "BALCON MÉRIDIONAL", "room-title");
+  label(175, 94, "TABLES SURPLOMBANTES - VUE SUR PLÈBE", "room-subtitle");
 
   function horizontalTable(x, y, number) {
     const width = 170;
@@ -761,7 +761,7 @@ function drawRoomPlan() {
   // -----------------------------------------
 
   label(780, 72, "GRANDE SALLE DE LECTURE", "room-title");
-  label(780, 94, "FOSSE CENTRALE", "room-subtitle");
+  label(780, 94, "FOSSE CENTRALE DE LA PLÈBE", "room-subtitle");
 
   function verticalTable(x, y, number) {
     const width = 36;
@@ -792,12 +792,12 @@ function drawRoomPlan() {
   // Trois rangées du côté gauche de la bibliothèque
   // et trois rangées du côté droit.
   const columns = [
-    { x: 385, side: "G", number: 1 },
-    { x: 495, side: "G", number: 2 },
-    { x: 605, side: "G", number: 3 },
-    { x: 850, side: "D", number: 1 },
-    { x: 960, side: "D", number: 2 },
-    { x: 1070, side: "D", number: 3 }
+    { x: 385, side: "DONATIEN ", number: 1 },
+    { x: 495, side: "SYLVESTRE ", number: 2 },
+    { x: 605, side: "EUGÈNE ", number: 3 },
+    { x: 850, side: "PHILIBERT ", number: 1 },
+    { x: 960, side: "BAUDOUIN ", number: 2 },
+    { x: 1070, side: "BÉRANGER ", number: 3 }
   ];
 
   columns.forEach(column => {
@@ -992,7 +992,7 @@ drawRoomPlan();
     const present = myPresence.is_present;
 
     $("presence-button").textContent =
-      present ? "Signaler mon départ" : "Signaler mon arrivée";
+      present ? "Je pars" : "Je suis là";
 
     $("presence-button").classList.toggle("off", present);
 
