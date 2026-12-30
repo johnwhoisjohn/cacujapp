@@ -796,6 +796,33 @@ body.menu-open .side-menu {
 
     .hidden { display: none !important; }
 
+    .status-post {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.status-post:last-child {
+  border-bottom: none;
+}
+
+.status-post-author {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--green);
+  margin-bottom: 6px;
+}
+
+.status-post-text {
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+    body.app-connected > header {
+  display: none;
+}
+
     .account-row {
       display: flex;
       justify-content: space-between;
@@ -821,6 +848,57 @@ body.menu-open .side-menu {
       .side { grid-template-columns: 1fr; }
       #map { aspect-ratio: 1200 / 760; }
     }
+
+    /* Champ de statut — ÇaCuj */
+
+#status-text {
+  display: block;
+  width: 100%;
+  min-height: 90px;
+  padding: 16px 18px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.55;
+  resize: vertical;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#status-text::placeholder {
+  color: #a4a49c;
+}
+
+#status-text:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(86, 123, 101, 0.10);
+}
+
+    #save-status-button {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 8px;
+  background: var(--green);
+  color: white;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+#save-status-button:hover {
+  background: #456651;
+}
+
+#save-status-button:active {
+  transform: scale(0.98);
+}
   </style>
 
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -933,18 +1011,9 @@ body.menu-open .side-menu {
               <span>Disponible pour une pause café</span>
               <button id="pause-button" class="switch" aria-label="Disponibilité pour une pause"></button>
             </div>
+            
 
-            <div class="profile-status">
-  <label for="status-text">What's up?</label>
-  <textarea
-    id="status-text"
-    maxlength="120"
-    rows="2"
-    placeholder="Ex. : En train de vendre des armes de guerre…"
-  ></textarea>
-  <small><span id="status-count">0</span>/120 caractères</small>
-  <button id="save-status-button">publier</button>
-</div>
+        
             
 
             <div class="toggle-row">
@@ -975,7 +1044,35 @@ body.menu-open .side-menu {
           </div>
         </section>
             </aside>
-    </div>
+        </div>
+
+    <!-- FIL DES STATUTS -->
+    <section class="panel" style="margin-top:24px;">
+      <div class="panel-head">
+        <h2>What's up ?</h2>
+        <span class="count">Le fil du cercle</span>
+      </div>
+
+      <div class="side-content">
+        <label for="status-text">Mon statut</label>
+        <textarea
+          id="status-text"
+          maxlength="120"
+          rows="2"
+          placeholder="Quoi de neuf aujourd'hui ?"
+          style="width:100%; padding:12px; border:1px solid var(--line); font:inherit; resize:vertical;"
+        ></textarea>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+          <small><span id="status-count">0</span>/120 caractères</small>
+          <button id="save-status-button" class="primary-button">Actualiser mon statut</button>
+        </div>
+      </div>
+
+      <div id="status-feed" class="side-content">
+        <p class="empty">Chargement des statuts…</p>
+      </div>
+    </section>
+
     </section>
 
     <section id="page-pauses" class="app-page hidden">
@@ -1415,9 +1512,10 @@ drawRoomPlan();
   }
 
   function showApp(isConnected) {
-    $("auth").classList.toggle("hidden", isConnected);
-    $("app").classList.toggle("hidden", !isConnected);
-  }
+  $("auth").classList.toggle("hidden", isConnected);
+  $("app").classList.toggle("hidden", !isConnected);
+  document.body.classList.toggle("app-connected", isConnected);
+}
 
   async function loadMembers() {
     const { data, error } = await db
@@ -1445,10 +1543,11 @@ drawRoomPlan();
 
     myPresence = members.find(m => m.id === currentUser.id)?.presence || null;
 
-    renderMembers();
-    renderPins();
-    renderMyControls();
-    renderPrivateContacts();
+      renderMembers();
+  renderPins();
+  renderMyControls();
+  renderPrivateContacts();
+  renderStatusFeed();
   }
 
   // =================================
@@ -1760,7 +1859,46 @@ $("back-to-contacts").addEventListener("click", () => {
   $("private-conversation").classList.add("hidden");
   $("private-contacts").parentElement.classList.remove("hidden");
 });
-  
+
+  function renderStatusFeed() {
+  const container = $("status-feed");
+  if (!container) return;
+
+  const membersWithStatus = members
+    .filter(member => member.status_text && member.status_text.trim())
+    .sort((a, b) =>
+      (a.display_name || "").localeCompare(
+        b.display_name || "",
+        "fr"
+      )
+    );
+
+  container.replaceChildren();
+
+  if (membersWithStatus.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "Aucun statut pour le moment.";
+    container.appendChild(empty);
+    return;
+  }
+
+  membersWithStatus.forEach(member => {
+    const post = document.createElement("div");
+    post.className = "status-post";
+
+    const author = document.createElement("div");
+    author.className = "status-post-author";
+    author.textContent = member.display_name || "Membre de Cujas";
+
+    const body = document.createElement("div");
+    body.className = "status-post-text";
+    body.textContent = member.status_text;
+
+    post.append(author, body);
+    container.appendChild(post);
+  });
+}
 
   function renderMembers() {
     const present = members.filter(m => m.presence?.is_present);
@@ -1788,8 +1926,8 @@ const isMe = member.id === currentUser.id;
           <div>
             <strong>${escapeHtml(member.display_name)}${isMe ? " (moi)" : ""}</strong>
 <small>${pause ? "Disponible pour une pause" : "À la bibliothèque"}</small>
-${member.status_text ? `
-  <div class="member-status">${escapeHtml(member.status_text)}</div>
+${seat ? `
+  <div class="member-status">Place disponible à côté</div>
 ` : ""}
 
 </div>
@@ -2001,8 +2139,8 @@ $("save-status-button").addEventListener("click", async () => {
     return;
   }
 
-  alert("Texte publié");
-});
+  await loadMembers();
+  alert("Statut actualisé");
 
   // Création d'une proposition de pause
 $("propose-pause-button").addEventListener("click", async () => {
