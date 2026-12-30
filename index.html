@@ -1225,6 +1225,8 @@ body.menu-open .side-menu {
   let currentUser = null;
   let myPresence = null;
   let members = [];
+  // MODE APERÇU TEMPORAIRE
+const PREVIEW_MODE = true;
 
   // État de la messagerie
 let selectedPrivateContact = null;
@@ -1516,6 +1518,40 @@ drawRoomPlan();
   $("app").classList.toggle("hidden", !isConnected);
   document.body.classList.toggle("app-connected", isConnected);
 }
+
+  function startPreview() {
+  currentUser = null;
+  myPresence = null;
+  members = [];
+
+  showApp(true);
+  showPage("room");
+
+  $("logout").classList.add("hidden");
+
+  $("presence-button").disabled = true;
+  $("pause-button").disabled = true;
+  $("seat-button").disabled = true;
+  $("save-status-button").disabled = true;
+  $("status-text").disabled = true;
+
+  $("members").innerHTML =
+    '<p class="empty">Connecte-toi pour voir les membres du cercle.</p>';
+
+  $("status-feed").innerHTML =
+    '<p class="empty">Connecte-toi pour voir les statuts.</p>';
+
+  $("pause-proposals").innerHTML =
+    '<p class="empty">Connecte-toi pour voir les propositions de pause.</p>';
+
+  $("agora-messages").innerHTML =
+    '<p class="empty">Connecte-toi pour voir les messages.</p>';
+
+  $("private-contacts").innerHTML =
+    '<p class="empty">Connecte-toi pour voir les conversations.</p>';
+}
+
+
 
   async function loadMembers() {
     const { data, error } = await db
@@ -2141,7 +2177,8 @@ $("save-status-button").addEventListener("click", async () => {
 
   await loadMembers();
   alert("Statut actualisé");
-
+});
+  
   // Création d'une proposition de pause
 $("propose-pause-button").addEventListener("click", async () => {
   if (!currentUser) return;
@@ -2570,6 +2607,10 @@ showMessageTab("agora");
   }
 
   db.auth.onAuthStateChange(async (event, session) => {
+    if (PREVIEW_MODE) {
+    startPreview();
+    return;
+  }
     if (session?.user) {
       await startApp(session.user);
        } else {
@@ -2586,13 +2627,15 @@ showMessageTab("agora");
     }
   });
 
-  db.auth.getSession().then(({ data }) => {
-    if (data.session?.user) {
-      startApp(data.session.user);
-    } else {
-      showApp(false);
-    }
-  });
+db.auth.getSession().then(({ data }) => {
+  if (PREVIEW_MODE) {
+    startPreview();
+  } else if (data.session?.user) {
+    startApp(data.session.user);
+  } else {
+    showApp(false);
+  }
+});
 </script>
 </body>
 </html>
