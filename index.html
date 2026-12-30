@@ -11,6 +11,170 @@
 
   <style>
 
+    /* =================================
+   MESSAGERIE
+================================= */
+
+.message-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 24px 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.message-tab {
+  padding: 12px 16px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.message-tab.active {
+  color: var(--green);
+  border-bottom-color: var(--green);
+}
+
+.message-panel,
+.message-private-view .panel {
+  overflow: hidden;
+}
+
+.message-subtitle {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.message-list {
+  min-height: 300px;
+  max-height: 480px;
+  overflow-y: auto;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--paper);
+}
+
+.message-compose {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 14px;
+  border-top: 1px solid var(--line);
+  background: var(--white);
+}
+
+.message-compose textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+}
+
+.primary-button,
+.secondary-button {
+  padding: 11px 16px;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-button {
+  border: 1px solid var(--green);
+  background: var(--green);
+  color: white;
+}
+
+.secondary-button {
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+}
+
+.private-contacts {
+  display: flex;
+  flex-direction: column;
+}
+
+.private-contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--white);
+  cursor: pointer;
+}
+
+.private-contact:last-child {
+  border-bottom: none;
+}
+
+.private-contact:hover {
+  background: var(--paper);
+}
+
+.message-bubble {
+  max-width: 82%;
+  padding: 11px 14px;
+  border-radius: 13px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  align-self: flex-start;
+  overflow-wrap: anywhere;
+}
+
+.message-bubble.mine {
+  align-self: flex-end;
+  background: #e8eee8;
+  border-color: #d5e0d5;
+}
+
+.message-author {
+  margin-bottom: 5px;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.message-time {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  text-align: right;
+}
+
+@media (max-width: 600px) {
+  .message-compose {
+    align-items: stretch;
+  }
+
+  .message-compose textarea {
+    font-size: 14px;
+  }
+
+  .primary-button {
+    padding: 10px 12px;
+  }
+
+  .message-list {
+    min-height: 260px;
+    max-height: 55vh;
+  }
+}
+
 /* =========================================
    CACUJ — PLAN VECTORIEL DE LA SALLE
    ========================================= */
@@ -18,7 +182,7 @@
 #map {
   position: relative;
   width: 100%;
-  aspect-ratio: 1.5 / 1;
+  aspect-ratio: 1200 / 760 ;
   background: #f3f0e8;
   border: 1px solid #d5d0c4;
   overflow: hidden;
@@ -111,7 +275,7 @@
 /* Adaptation mobile */
 @media (max-width: 760px) {
   #map {
-    aspect-ratio: 1.12 / 1;
+    aspect-ratio: 1200 / 760;
   }
 }
     
@@ -148,6 +312,108 @@
       border-bottom: 1px solid var(--line);
       background: var(--white);
     }
+
+    .menu-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(25, 27, 24, 0.35);
+  z-index: 90;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease;
+}
+
+.side-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 280px;
+  max-width: 82vw;
+  height: 100vh;
+  padding: 32px 22px;
+  background: var(--white);
+  border-right: 1px solid var(--line);
+  z-index: 100;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menu-heading {
+  margin-bottom: 22px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.menu-link {
+  width: 100%;
+  padding: 15px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.menu-link.active {
+  color: var(--green);
+  font-weight: 600;
+}
+
+body.menu-open .menu-overlay {
+  opacity: 1;
+  visibility: visible;
+}
+
+body.menu-open .side-menu {
+  transform: translateX(0);
+}
+
+    .app-header {
+  height: 64px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--white);
+  border: 1px solid var(--line);
+  margin-bottom: 25px;
+}
+
+.menu-button {
+  width: 40px;
+  height: 40px;
+  padding: 9px;
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+}
+
+.menu-button span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: var(--ink);
+  border-radius: 2px;
+}
+
+.app-header .brand {
+  font-size: 25px;
+}
+
+.app-header .header-note {
+  font-size: 10px;
+}
 
     .brand {
       font-family: Georgia, serif;
@@ -229,14 +495,13 @@
     }
 
     .map-wrap {
-      padding: 14px;
-      background: #eeece4;
-    }
-
+  padding: 14px;
+  background: #eeece4;
+}
     #map {
       position: relative;
       width: 100%;
-      aspect-ratio: 1.12 / 1;
+      aspect-ratio: 1200 / 760;
       background: #f8f6ef;
       border: 1px solid #d5d1c5;
       overflow: hidden;
@@ -553,7 +818,7 @@
       .header-note { font-size: 9px; }
       .layout { grid-template-columns: 1fr; }
       .side { grid-template-columns: 1fr; }
-      #map { aspect-ratio: .95 / 1; }
+      #map { aspect-ratio: 1200 / 760; }
     }
   </style>
 
@@ -589,6 +854,46 @@
   </section>
 
   <section id="app" class="hidden">
+    <div class="app-header">
+  <button id="menu-button" class="menu-button"
+    aria-label="Ouvrir le menu"
+    aria-expanded="false">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <div class="brand">Ça<span>Cuj</span></div>
+
+  <div class="header-note">Le cercle de Cujas</div>
+</div>
+    <div id="menu-overlay" class="menu-overlay"></div>
+
+<nav id="side-menu" class="side-menu">
+  <div class="menu-heading">Navigation</div>
+
+  <button class="menu-link active" data-page="room">
+    La salle
+  </button>
+
+  <button class="menu-link" data-page="pauses">
+    Les pauses
+  </button>
+
+  <button class="menu-link" data-page="messages">
+    Messages
+  </button>
+
+  <button class="menu-link" data-page="circle">
+    Le cercle
+  </button>
+
+  <button class="menu-link" data-page="profile">
+    Mon profil
+  </button>
+</nav>
+    
+        <section id="page-room" class="app-page">
     <div class="eyebrow">Bibliothèque Cujas · Grande salle de lecture</div>
     <h1>Qui est à Cujas ?</h1>
     <p class="intro">Retrouve les membres et leur emplacement dans la salle.</p>
@@ -609,7 +914,6 @@
       role="img"
       aria-label="Plan de la grande salle de lecture de Cujas">
     </svg>
-  </div>
 </div>
         </div>
 
@@ -629,6 +933,30 @@
               <button id="pause-button" class="switch" aria-label="Disponibilité pour une pause"></button>
             </div>
 
+            <div class="profile-status">
+  <label for="status-text">What's up?</label>
+  <textarea
+    id="status-text"
+    maxlength="120"
+    rows="2"
+    placeholder="Ex. : En train de vendre des armes de guerre…"
+  ></textarea>
+  <small><span id="status-count">0</span>/120 caractères</small>
+  <button id="save-status-button">publier</button>
+</div>
+            
+
+            <div class="toggle-row">
+  <span>Place libre à côté de moi</span>
+  <button
+    id="seat-button"
+    class="switch"
+    aria-label="Signaler une place libre"
+    aria-pressed="false">
+  </button>
+</div>
+            
+
             <div class="account-row" style="margin-top:20px">
               <span id="account-name"></span>
               <button id="logout" class="logout">Déconnexion</button>
@@ -645,9 +973,148 @@
             <p class="empty">Chargement des membres…</p>
           </div>
         </section>
-      </aside>
+            </aside>
     </div>
+    </section>
+
+    <section id="page-pauses" class="app-page hidden">
+      <section class="panel">
+  <div class="panel-head">
+    <h2>Les pauses</h2>
+    <span class="count">Entre membres</span>
+  </div>
+
+  <div class="side-content">
+    <p class="empty">
+      Proposez une pause.
+    </p>
+
+    <label for="pause-time">Proposer une pause à</label>
+    <input
+      id="pause-time"
+      type="time"
+      value="15:30"
+      style="width:100%; padding:11px; border:1px solid var(--line); margin-top:6px;"
+    >
+
+    <label for="pause-note" style="display:block; margin-top:15px;">
+      Petit message (facultatif)
+    </label>
+    <input
+      id="pause-note"
+      type="text"
+      maxlength="120"
+      placeholder="Ex. : Pause café au soleil ?, Pause clope?, Pause courte..."
+      style="width:100%; padding:11px; border:1px solid var(--line); margin-top:6px;"
+    >
+
+    <button
+      id="propose-pause-button"
+      class="presence-button"
+      style="margin-top:15px;"
+    >
+      Proposer cette pause
+    </button>
+
+    <div id="pause-proposals" style="margin-top:20px;">
+      <p class="empty">Aucune proposition pour le moment.</p>
+    </div>
+    </div>
+    </section>
   </section>
+  
+<section id="page-messages" class="app-page hidden">
+  <div class="eyebrow">ÇaCuj · Le cercle</div>
+  <h1>Messages</h1>
+  <p class="intro">Les conversations du cercle de Cujas.</p>
+
+  <div class="message-tabs">
+    <button id="agora-tab" class="message-tab active" type="button">
+      L'Agora
+    </button>
+    <button id="private-tab" class="message-tab" type="button">
+      Messages privés
+    </button>
+  </div>
+
+  <section id="agora-view" class="panel message-panel">
+    <div class="panel-head">
+      <div>
+        <h2>L'Agora</h2>
+        <p class="message-subtitle">La conversation de tout le cercle</p>
+      </div>
+      <span class="count">Collectif</span>
+    </div>
+
+    <div id="agora-messages" class="message-list">
+      <p class="empty">Chargement des messages…</p>
+    </div>
+
+    <form id="agora-form" class="message-compose">
+      <textarea
+        id="agora-input"
+        maxlength="2000"
+        rows="2"
+        placeholder="Écrire au cercle…"
+        required
+      ></textarea>
+      <button type="submit" class="primary-button">Envoyer</button>
+    </form>
+  </section>
+
+  <section id="private-view" class="message-private-view hidden">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Mes conversations</h2>
+      </div>
+
+      <div id="private-contacts" class="private-contacts">
+        <p class="empty">Chargement des membres…</p>
+      </div>
+    </div>
+
+    <section id="private-conversation" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <h2 id="private-contact-name">Conversation</h2>
+          <p class="message-subtitle">Conversation privée</p>
+        </div>
+        <button id="back-to-contacts" type="button" class="secondary-button">
+          Retour
+        </button>
+      </div>
+
+      <div id="private-messages" class="message-list">
+        <p class="empty">Sélectionne une conversation.</p>
+      </div>
+
+      <form id="private-form" class="message-compose">
+        <textarea
+          id="private-input"
+          maxlength="2000"
+          rows="2"
+          placeholder="Écrire un message privé…"
+          required
+        ></textarea>
+        <button type="submit" class="primary-button">Envoyer</button>
+      </form>
+    </section>
+  </section>
+</section>
+
+
+<section id="page-circle" class="app-page hidden">
+  <div class="eyebrow">ÇaCuj</div>
+  <h1>Le cercle</h1>
+  <p class="intro">Retrouve les membres du cercle.</p>
+</section>
+
+<section id="page-profile" class="app-page hidden">
+  <div class="eyebrow">ÇaCuj</div>
+  <h1>Mon profil</h1>
+  <p class="intro">Gère tes informations et ta présence.</p>
+</section>
+</section>
 </main>
 
 <script>
@@ -661,7 +1128,67 @@
   let myPresence = null;
   let members = [];
 
+  // État de la messagerie
+let selectedPrivateContact = null;
+let messageChannel = null;
+let messageRefreshReady = false;
+
   const $ = (id) => document.getElementById(id);
+
+  // Navigation du menu
+const menuButton = $("menu-button");
+const menuOverlay = $("menu-overlay");
+
+function openMenu() {
+  document.body.classList.add("menu-open");
+  menuButton.setAttribute("aria-expanded", "true");
+}
+
+function closeMenu() {
+  document.body.classList.remove("menu-open");
+  menuButton.setAttribute("aria-expanded", "false");
+}
+
+menuButton.addEventListener("click", () => {
+  if (document.body.classList.contains("menu-open")) {
+    closeMenu();
+  } else {
+    openMenu();
+  }
+});
+
+menuOverlay.addEventListener("click", closeMenu);
+
+  // Gestion des pages
+function showPage(pageName) {
+  document.querySelectorAll(".app-page").forEach(page => {
+    page.classList.add("hidden");
+  });
+
+  const selectedPage = $("page-" + pageName);
+
+  if (selectedPage) {
+    selectedPage.classList.remove("hidden");
+  }
+
+  document.querySelectorAll(".menu-link").forEach(link => {
+    link.classList.toggle(
+      "active",
+      link.dataset.page === pageName
+    );
+  });
+
+  closeMenu();
+}
+
+// Clic sur les rubriques du menu
+document.querySelectorAll(".menu-link").forEach(link => {
+  link.addEventListener("click", () => {
+    showPage(link.dataset.page);
+  });
+});
+
+  
 
   
 /* =========================================
@@ -894,7 +1421,7 @@ drawRoomPlan();
   async function loadMembers() {
     const { data, error } = await db
       .from("profiles")
-      .select("id, display_name, avatar_url");
+      .select("id, display_name, avatar_url, status_text")
 
     if (error) {
       console.error(error);
@@ -903,7 +1430,7 @@ drawRoomPlan();
 
     const { data: presences, error: presenceError } = await db
       .from("presence")
-      .select("user_id, is_present, pause_available, x, y");
+      .select("user_id, is_present, pause_available, available_seat, x, y");
 
     if (presenceError) {
       console.error(presenceError);
@@ -920,7 +1447,319 @@ drawRoomPlan();
     renderMembers();
     renderPins();
     renderMyControls();
+    renderPrivateContacts();
   }
+
+  // =================================
+// LISTE DES CONVERSATIONS PRIVÉES
+// =================================
+
+function renderPrivateContacts() {
+  const container = $("private-contacts");
+  container.replaceChildren();
+
+  const contacts = members.filter(
+    member => member.id !== currentUser.id
+  );
+
+  if (contacts.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "Aucun autre membre pour le moment.";
+    container.appendChild(empty);
+    return;
+  }
+
+  contacts.forEach(member => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "private-contact";
+
+    const name = document.createElement("span");
+    name.textContent = member.display_name || "Membre de Cujas";
+
+    const status = document.createElement("small");
+status.style.color = "var(--muted)";
+status.textContent = member.presence?.is_present
+  ? "Présent à Cujas"
+  : "Absent";
+
+const details = document.createElement("span");
+details.style.display = "flex";
+details.style.flexDirection = "column";
+details.style.alignItems = "flex-start";
+details.append(name, status);
+
+    const arrow = document.createElement("span");
+    arrow.textContent = "›";
+
+button.append(details, arrow);
+    
+    button.addEventListener("click", () => {
+      openPrivateConversation(member);
+    });
+
+    container.appendChild(button);
+  });
+}
+
+  // =================================
+// OUVRIR UNE CONVERSATION PRIVÉE
+// =================================
+
+async function openPrivateConversation(member) {
+  selectedPrivateContact = member;
+
+  $("private-contact-name").textContent =
+    member.display_name || "Membre de Cujas";
+
+  $("private-conversation").classList.remove("hidden");
+
+  $("private-contacts").parentElement.classList.add("hidden");
+
+  await loadPrivateMessages();
+
+  $("private-conversation").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+
+// =================================
+// CHARGER LES MESSAGES PRIVÉS
+// =================================
+
+async function loadPrivateMessages() {
+  if (!selectedPrivateContact || !currentUser) return;
+
+  const container = $("private-messages");
+  container.textContent = "Chargement des messages…";
+
+  const contactId = selectedPrivateContact.id;
+
+  const { data, error } = await db
+    .from("private_messages")
+    .select("*")
+    .eq("conversation_type", "private")
+    .or(
+      `and(sender_id.eq.${currentUser.id},recipient_id.eq.${contactId}),and(sender_id.eq.${contactId},recipient_id.eq.${currentUser.id})`
+    )
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    console.error("Erreur de chargement des messages privés :", error);
+    container.textContent = "Impossible de charger cette conversation.";
+    return;
+  }
+
+renderMessageList(container, data || []);
+
+const { error: readError } = await db
+  .from("private_messages")
+  .update({ read_at: new Date().toISOString() })
+  .eq("sender_id", contactId)
+  .eq("recipient_id", currentUser.id)
+  .is("read_at", null);
+
+if (readError) {
+  console.error("Erreur lors du marquage comme lu :", readError);
+}
+}
+
+  // =================================
+// AFFICHAGE DES MESSAGES
+// =================================
+
+function renderMessageList(container, messages) {
+  container.replaceChildren();
+
+  if (messages.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "Aucun message pour le moment. Lance la conversation !";
+    container.appendChild(empty);
+    return;
+  }
+
+  messages.forEach(message => {
+    const bubble = document.createElement("div");
+
+    bubble.className = "message-bubble";
+
+    if (message.sender_id === currentUser.id) {
+      bubble.classList.add("mine");
+    }
+
+    const author = document.createElement("div");
+    author.className = "message-author";
+
+    const sender = members.find(
+      member => member.id === message.sender_id
+    );
+
+    author.textContent =
+      message.sender_id === currentUser.id
+        ? "Vous"
+        : sender?.display_name || "Membre de Cujas";
+
+    const body = document.createElement("div");
+    body.textContent = message.body;
+
+    const time = document.createElement("div");
+    time.className = "message-time";
+    time.textContent = new Date(message.created_at)
+      .toLocaleString("fr-FR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        day: "2-digit",
+        month: "2-digit"
+      });
+
+    bubble.append(author, body, time);
+    container.appendChild(bubble);
+  });
+
+  container.scrollTop = container.scrollHeight;
+}
+
+  // =================================
+// ENVOYER UN MESSAGE PRIVÉ
+// =================================
+
+$("private-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  if (!currentUser || !selectedPrivateContact) return;
+
+  const input = $("private-input");
+  const body = input.value.trim();
+
+  if (!body) return;
+
+  const button = $("private-form").querySelector(
+    'button[type="submit"]'
+  );
+
+  button.disabled = true;
+
+  const { error } = await db
+    .from("private_messages")
+    .insert({
+      sender_id: currentUser.id,
+      recipient_id: selectedPrivateContact.id,
+      conversation_type: "private",
+      body
+    });
+
+  button.disabled = false;
+
+  if (error) {
+    console.error("Erreur d'envoi :", error);
+    alert("Le message n'a pas pu être envoyé.");
+    return;
+  }
+
+  input.value = "";
+  await loadPrivateMessages();
+});
+
+  // =================================
+// CHARGER LES MESSAGES DE L'AGORA
+// =================================
+
+async function loadAgoraMessages() {
+  const container = $("agora-messages");
+
+  const { data, error } = await db
+    .from("private_messages")
+    .select("*")
+    .eq("conversation_type", "agora")
+    .order("created_at", { ascending: true })
+    .limit(200);
+
+  if (error) {
+    console.error("Erreur de chargement de l'Agora :", error);
+    container.textContent = "Impossible de charger l'Agora.";
+    return;
+  }
+
+  renderMessageList(container, data || []);
+}
+
+  // =================================
+// ENVOYER UN MESSAGE DANS L'AGORA
+// =================================
+
+$("agora-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  if (!currentUser) return;
+
+  const input = $("agora-input");
+  const body = input.value.trim();
+
+  if (!body) return;
+
+  const button = $("agora-form").querySelector(
+    'button[type="submit"]'
+  );
+
+  button.disabled = true;
+
+  const { error } = await db
+    .from("private_messages")
+    .insert({
+      sender_id: currentUser.id,
+      recipient_id: null,
+      conversation_type: "agora",
+      body
+    });
+
+  button.disabled = false;
+
+  if (error) {
+    console.error("Erreur d'envoi dans l'Agora :", error);
+    alert("Le message n'a pas pu être envoyé.");
+    return;
+  }
+
+  input.value = "";
+  await loadAgoraMessages();
+});
+
+  
+
+  // =================================
+// NAVIGATION DE LA MESSAGERIE
+// =================================
+
+function showMessageTab(tab) {
+  const agoraView = $("agora-view");
+  const privateView = $("private-view");
+
+  agoraView.classList.toggle("hidden", tab !== "agora");
+  privateView.classList.toggle("hidden", tab !== "private");
+
+  $("agora-tab").classList.toggle("active", tab === "agora");
+  $("private-tab").classList.toggle("active", tab === "private");
+}
+
+$("agora-tab").addEventListener("click", () => {
+  showMessageTab("agora");
+});
+
+$("private-tab").addEventListener("click", () => {
+  showMessageTab("private");
+});
+
+// Retour à la liste des conversations
+$("back-to-contacts").addEventListener("click", () => {
+  selectedPrivateContact = null;
+  $("private-conversation").classList.add("hidden");
+  $("private-contacts").parentElement.classList.remove("hidden");
+});
+  
 
   function renderMembers() {
     const present = members.filter(m => m.presence?.is_present);
@@ -938,15 +1777,21 @@ drawRoomPlan();
 
     $("members").innerHTML = present.map(member => {
       const pause = member.presence.pause_available;
-      const isMe = member.id === currentUser.id;
+const seat = member.presence.available_seat;
+const isMe = member.id === currentUser.id;
+      
 
       return `
         <div class="member">
           <div class="avatar">${initials(member.display_name)}</div>
           <div>
             <strong>${escapeHtml(member.display_name)}${isMe ? " (moi)" : ""}</strong>
-            <small>${pause ? "Disponible pour une pause" : "À la bibliothèque"}</small>
-          </div>
+<small>${pause ? "Disponible pour une pause" : "À la bibliothèque"}</small>
+${member.status_text ? `
+  <div class="member-status">${escapeHtml(member.status_text)}</div>
+` : ""}
+
+</div>
         </div>
       `;
     }).join("");
@@ -1005,6 +1850,17 @@ drawRoomPlan();
     );
 
     $("pause-button").disabled = !present;
+    $("seat-button").classList.toggle(
+  "active",
+  myPresence.available_seat
+);
+
+$("seat-button").disabled = !present;
+
+$("seat-button").setAttribute(
+  "aria-pressed",
+  String(!!myPresence.available_seat)
+);
   }
 
   async function updateMyPresence(changes) {
@@ -1027,23 +1883,32 @@ drawRoomPlan();
   }
 
   $("presence-button").addEventListener("click", async () => {
-    if (!myPresence) return;
+  if (!myPresence) return;
 
-    const arriving = !myPresence.is_present;
+  const arriving = !myPresence.is_present;
 
-    await updateMyPresence({
-      is_present: arriving,
-      pause_available: false
-    });
+  await updateMyPresence({
+    is_present: arriving,
+    pause_available: false,
+    available_seat: false
   });
+});
 
-  $("pause-button").addEventListener("click", async () => {
-    if (!myPresence || !myPresence.is_present) return;
+$("pause-button").addEventListener("click", async () => {
+  if (!myPresence || !myPresence.is_present) return;
 
-    await updateMyPresence({
-      pause_available: !myPresence.pause_available
-    });
+  await updateMyPresence({
+    pause_available: !myPresence.pause_available
   });
+});
+
+$("seat-button").addEventListener("click", async () => {
+  if (!myPresence || !myPresence.is_present) return;
+
+  await updateMyPresence({
+    available_seat: !myPresence.available_seat
+  });
+});
 
   $("map").addEventListener("click", async event => {
     if (!myPresence || !myPresence.is_present) {
@@ -1107,20 +1972,440 @@ drawRoomPlan();
 
   $("logout").addEventListener("click", async () => {
     if (currentUser && myPresence?.is_present) {
-      await updateMyPresence({
-        is_present: false,
-        pause_available: false
-      });
+   await updateMyPresence({
+  is_present: false,
+  pause_available: false,
+  available_seat: false
+});
     }
     await db.auth.signOut();
   });
 
-  async function startApp(user) {
-    currentUser = user;
-    showApp(true);
-    await loadMembers();
+    // Gestion du message de profil
+$("status-text").addEventListener("input", () => {
+  $("status-count").textContent =
+    $("status-text").value.length;
+});
 
-    db.channel("cacuj-live")
+$("save-status-button").addEventListener("click", async () => {
+  const statusText = $("status-text").value.trim();
+
+  const { error } = await db
+    .from("profiles")
+    .update({ status_text: statusText })
+    .eq("id", currentUser.id);
+
+  if (error) {
+    alert("Erreur lors de l'enregistrement : " + error.message);
+    return;
+  }
+
+  alert("Texte publié");
+});
+
+  // Création d'une proposition de pause
+$("propose-pause-button").addEventListener("click", async () => {
+  if (!currentUser) return;
+
+  const time = $("pause-time").value;
+  const note = $("pause-note").value.trim();
+
+  if (!time) {
+    alert("Choisis une heure pour la pause.");
+    return;
+  }
+
+  // La proposition est prévue pour aujourd'hui.
+  const [hours, minutes] = time.split(":").map(Number);
+  const proposedDate = new Date();
+  proposedDate.setHours(hours, minutes, 0, 0);
+
+  if (proposedDate <= new Date()) {
+    alert("Choisis une heure qui n'est pas déjà passée.");
+    return;
+  }
+
+  const { error } = await db
+    .from("pause_proposals")
+    .insert({
+      creator_id: currentUser.id,
+      proposed_at: proposedDate.toISOString(),
+      note: note
+    });
+
+  if (error) {
+    alert("Impossible de proposer cette pause : " + error.message);
+    return;
+  }
+
+  $("pause-note").value = "";
+  alert("Ta proposition de pause a bien été publiée.");
+});
+
+  // Afficher les propositions de pause du jour
+async function loadPauseProposals() {
+  const container = $("pause-proposals");
+
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+
+  const end = new Date(start);
+  end.setDate(end.getDate() + 1);
+
+  const { data, error } = await db
+    .from("pause_proposals")
+    .select("id, creator_id, proposed_at, note")
+    .is("merged_into_id", null)
+    .gte("proposed_at", start.toISOString())
+    .lt("proposed_at", end.toISOString())
+    .order("proposed_at", { ascending: true });
+
+  if (error) {
+    console.error(error);
+    container.innerHTML =
+      '<p class="empty">Impossible de charger les propositions.</p>';
+    return;
+  }
+
+  if (!data || !data.length) {
+    container.innerHTML =
+      '<p class="empty">Aucune proposition pour le moment.</p>';
+    return;
+  }
+
+  // Repérer les propositions d'autres membres
+// situées à 45 minutes maximum de mes propositions
+const myProposals = data.filter(
+  proposal => proposal.creator_id === currentUser.id
+);
+
+const nearbyProposals = data.filter(proposal => {
+  if (proposal.creator_id === currentUser.id) return false;
+
+  return myProposals.some(myProposal => {
+    const difference = Math.abs(
+      new Date(proposal.proposed_at).getTime() -
+      new Date(myProposal.proposed_at).getTime()
+    );
+
+    return difference <= 45 * 60 * 1000;
+  });
+});
+
+  // Récupérer les propositions rattachées aux propositions principales
+const { data: linkedProposals, error: linkedError } = await db
+  .from("pause_proposals")
+  .select("id, creator_id, proposed_at, note, merged_into_id")
+  .not("merged_into_id", "is", null);
+
+if (linkedError) {
+  console.error(linkedError);
+}
+  
+const proposalIds = [
+  ...data.map(proposal => proposal.id),
+  ...(linkedProposals || []).map(proposal => proposal.id)
+];
+  
+const { data: responses, error: responsesError } = await db
+  .from("pause_responses")
+  .select("proposal_id, user_id, answer, comment")
+  .in("proposal_id", proposalIds);
+
+if (responsesError) {
+  console.error(responsesError);
+}
+
+  container.innerHTML = data.map(proposal => {
+    const creator = members.find(
+      member => member.id === proposal.creator_id
+    );
+
+    const time = new Date(proposal.proposed_at)
+      .toLocaleTimeString("fr-FR", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+   // Identifier la proposition principale et toutes ses propositions rattachées
+const relatedProposalIds = [
+  proposal.id,
+  ...(linkedProposals || [])
+    .filter(linked => linked.merged_into_id === proposal.id)
+    .map(linked => linked.id)
+];
+
+// Récupérer toutes les réponses correspondantes
+const proposalResponses = (responses || []).filter(
+  response => relatedProposalIds.includes(response.proposal_id)
+);
+
+    // Identifier les membres ayant rejoint cette proposition
+const joinedMembers = (linkedProposals || [])
+  .filter(linked => linked.merged_into_id === proposal.id)
+  .map(linked => {
+    const member = members.find(m => m.id === linked.creator_id);
+    return member?.display_name || "Un membre";
+  });
+
+const joinedMembersHtml = joinedMembers.length
+  ? `
+    <div style="font-size:12px; margin-top:10px;">
+      <strong>Ont rejoint cette pause :</strong>
+      ${joinedMembers.map(name =>
+        `<span>${escapeHtml(name)}</span>`
+      ).join(", ")}
+    </div>
+  `
+  : "";
+
+const responseDetails = proposalResponses.map(response => {
+  const member = members.find(m => m.id === response.user_id);
+  const name = escapeHtml(member?.display_name || "Un membre");
+
+  const answerLabel = response.answer === "yes"
+    ? "Participe"
+    : "Ne participe pas";
+
+  return `
+    <div style="font-size:12px; margin-top:8px;">
+      <strong>${name}</strong> — ${answerLabel}
+      ${response.comment ? `
+        <p class="empty">${escapeHtml(response.comment)}</p>
+      ` : ""}
+    </div>
+  `;
+}).join("");
+
+    const joinButton = nearbyProposals.some(
+  nearby => nearby.id === proposal.id
+) ? `
+  <button
+    onclick="joinPause('${proposal.id}')"
+    style="margin-top:10px; padding:8px 12px; border:1px solid var(--green); background:white; color:var(--green); border-radius:3px;"
+  >
+    Rejoindre cette pause
+  </button>
+` : "";
+
+    
+
+    return `
+      <div style="padding:14px 0; border-top:1px solid var(--line);">
+        <strong>${time}</strong>
+        <div style="font-size:13px; margin-top:5px;">
+          Proposée par ${escapeHtml(
+            creator?.display_name || "Un membre"
+          )}
+        </div>
+        ${proposal.note ? `
+  <p class="empty">${escapeHtml(proposal.note)}</p>
+` : ""}
+${joinedMembersHtml}
+<div style="margin-top:12px;">
+  <strong style="font-size:12px;">Réponses des membres</strong>
+  ${responseDetails || `
+    <p class="empty">Personne n'a encore répondu.</p>
+  `}
+</div>
+
+<div style="display:flex; gap:8px; margin-top:12px;">
+  <button
+    onclick="answerPause('${proposal.id}', 'yes')"
+    style="padding:8px 12px; border:1px solid var(--green); background:white; color:var(--green); border-radius:3px;"
+  >
+    Je participe
+  </button>
+
+  <button
+    onclick="answerPause('${proposal.id}', 'no')"
+    style="padding:8px 12px; border:1px solid var(--line); background:white; color:var(--ink); border-radius:3px;"
+  >
+    Je ne participe pas
+  </button>
+</div>
+
+<input
+  id="comment-${proposal.id}"
+  type="text"
+  maxlength="200"
+  placeholder="Ajouter un commentaire (facultatif)"
+  style="width:100%; padding:9px; margin-top:9px; border:1px solid var(--line);"
+>
+
+<button
+  onclick="answerPause('${proposal.id}', null)"
+  style="padding:7px 10px; margin-top:6px; border:0; background:#eeece4; color:var(--ink); border-radius:3px;"
+>
+  Envoyer mon commentaire
+</button>
+
+      </div>
+    `;
+  }).join("");
+}
+  // Enregistrer une réponse à une proposition de pause
+async function answerPause(proposalId, answer) {
+  if (!currentUser) return;
+
+  const commentInput = $("comment-" + proposalId);
+  const comment = commentInput ? commentInput.value.trim() : "";
+
+  // Retrouver une éventuelle réponse déjà enregistrée
+  const { data: existing, error: searchError } = await db
+    .from("pause_responses")
+    .select("id, answer")
+    .eq("proposal_id", proposalId)
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
+
+  if (searchError) {
+    alert("Impossible de vérifier ta réponse : " + searchError.message);
+    return;
+  }
+
+  // Un commentaire seul conserve la réponse précédente
+  if (answer === null && !existing) {
+    alert("Choisis d'abord si tu participes ou non.");
+    return;
+  }
+
+  const responseData = {
+    proposal_id: proposalId,
+    user_id: currentUser.id,
+    answer: answer !== null ? answer : existing.answer,
+    comment: comment
+  };
+
+  let result;
+
+  if (existing) {
+    result = await db
+      .from("pause_responses")
+      .update(responseData)
+      .eq("id", existing.id);
+  } else {
+    result = await db
+      .from("pause_responses")
+      .insert(responseData);
+  }
+
+  if (result.error) {
+    alert("Impossible d'enregistrer ta réponse : " + result.error.message);
+    return;
+  }
+
+  alert("Ta réponse a bien été enregistrée.");
+
+  await loadPauseProposals();
+}
+
+// Rejoindre une proposition de pause existante
+async function joinPause(targetProposalId) {
+  if (!currentUser) return;
+
+  const confirmed = confirm(
+    "Veux-tu rattacher ta proposition à cette pause ?"
+  );
+
+  if (!confirmed) return;
+
+  // Retrouver la proposition personnelle la plus proche
+  const { data: ownProposals, error: searchError } = await db
+    .from("pause_proposals")
+    .select("id, proposed_at")
+    .eq("creator_id", currentUser.id)
+    .is("merged_into_id", null);
+
+  if (searchError) {
+    alert("Impossible de retrouver ta proposition : " + searchError.message);
+    return;
+  }
+
+  if (!ownProposals || ownProposals.length === 0) {
+    alert("Tu n'as pas de proposition personnelle à rattacher.");
+    return;
+  }
+
+  const { data: target, error: targetError } = await db
+    .from("pause_proposals")
+    .select("id, proposed_at")
+    .eq("id", targetProposalId)
+    .single();
+
+  if (targetError || !target) {
+    alert("Impossible de retrouver la pause choisie.");
+    return;
+  }
+
+  const closestProposal = ownProposals.reduce((best, proposal) => {
+    const distance = Math.abs(
+      new Date(proposal.proposed_at) - new Date(target.proposed_at)
+    );
+
+    const bestDistance = Math.abs(
+      new Date(best.proposed_at) - new Date(target.proposed_at)
+    );
+
+    return distance < bestDistance ? proposal : best;
+  });
+
+  const distance = Math.abs(
+    new Date(closestProposal.proposed_at) - new Date(target.proposed_at)
+  );
+
+  if (distance > 45 * 60 * 1000) {
+    alert("Ta proposition est trop éloignée de cette pause.");
+    return;
+  }
+
+  const { error } = await db
+    .from("pause_proposals")
+    .update({ merged_into_id: targetProposalId })
+    .eq("id", closestProposal.id)
+    .eq("creator_id", currentUser.id);
+
+  if (error) {
+    alert("Impossible de rejoindre cette pause : " + error.message);
+    return;
+  }
+
+  alert("Ta proposition a été rattachée à cette pause.");
+  await loadPauseProposals();
+}
+
+  let startedUserId = null;
+let liveChannel = null;
+  
+  async function startApp(user) {
+  if (startedUserId === user.id) return;
+
+  startedUserId = user.id;
+  currentUser = user;
+    const { data: myProfile, error: profileError } = await db
+  .from("profiles")
+  .select("status_text")
+  .eq("id", user.id)
+  .single();
+
+if (!profileError && myProfile) {
+  $("status-text").value = myProfile.status_text || "";
+  $("status-count").textContent =
+    $("status-text").value.length;
+}
+    showApp(true);
+    showPage("room");
+    await loadMembers();
+await loadPauseProposals();
+await loadAgoraMessages();
+showMessageTab("agora");
+    
+
+        if (liveChannel) {
+      await db.removeChannel(liveChannel);
+    }
+
+    liveChannel = db.channel("cacuj-live")
       .on("postgres_changes", {
         event: "*",
         schema: "public",
@@ -1131,15 +2416,33 @@ drawRoomPlan();
         schema: "public",
         table: "profiles"
       }, loadMembers)
+      .on("postgres_changes", {
+  event: "*",
+  schema: "public",
+  table: "private_messages"
+}, () => {
+  loadAgoraMessages();
+
+  if (selectedPrivateContact) {
+    loadPrivateMessages();
+  }
+})
       .subscribe();
   }
 
   db.auth.onAuthStateChange(async (event, session) => {
     if (session?.user) {
       await startApp(session.user);
-    } else {
+       } else {
+      startedUserId = null;
       currentUser = null;
       myPresence = null;
+
+      if (liveChannel) {
+        db.removeChannel(liveChannel);
+        liveChannel = null;
+      }
+
       showApp(false);
     }
   });
